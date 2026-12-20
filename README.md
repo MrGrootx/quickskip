@@ -1,67 +1,67 @@
+<div align="center">
+
+<img src="public/icon/128.png" width="80" alt="QuickSkip logo" />
+
 # QuickSkip
 
 **Skip through videos your way.**
 
-QuickSkip adds keyboard skip, play/pause and speed controls to any website that plays video through a standard HTML5 `<video>` element. You don't need a separate integration for each site.
+Keyboard shortcuts to skip, pause and change speed on any website with an HTML5 video.
+
+[Download](https://github.com/MrGrootx/quickskip/releases/latest) · [Privacy](PRIVACY.md)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/on-video.png" width="720" alt="QuickSkip showing a +10s indicator over a video" />
+</p>
 
 ## Features
 
-- **Keyboard seeking:** `←` / `→` skip 5s, and `Shift + ←` / `Shift + →` skip 10s. Every duration can be changed (presets of 5, 10, 15, 30 and 60s, or any value from 1 to 600s).
-- **Playback speed:** `Shift + .` and `Shift + ,` step the speed by 0.25× (the step can be changed). You can pick 0.5×–2× in the popup or set a custom speed in Settings. QuickSkip can also remember your speed and apply it to every video.
-- **Play / pause:** `Space`, opt-in.
-- **On-screen feedback:** a small `+5s` / `−5s` pill near the top of the video. Repeated presses add up, and the pill also shows in fullscreen.
-- **Popup:** on/off switch, video detection status for the current tab, skip durations, speed and a shortcut summary.
-- **Settings page:** general toggles, skip controls, speed, a shortcut recorder with conflict warnings, and a light/dark/system theme.
+- **Skip with arrow keys:** `←` / `→` jump 5s, `Shift + ←` / `Shift + →` jump 10s. Any duration from 1 to 600s.
+- **Change speed:** `Shift + ,` / `Shift + .` from 0.1× to 16×, or pick 0.5×–2× in the popup.
+- **See what happened:** a small `+5s` / `−5s` pill on the video, also in fullscreen.
+- **Stays out of the way:** ignored while you type in search boxes and text fields.
+- **Works almost everywhere:** any site with a standard video player, including embedded players.
+- **Private:** no data collected, no network requests, only the `storage` permission.
 
-## How it decides which video to control
+## Screenshots
 
-Videos are looked up when you press a key, not tracked in the background, so videos added later and single-page-app navigation are handled automatically and idle pages cost nothing. QuickSkip picks the first match in this order:
+<p align="center">
+  <img src="docs/screenshots/popup-light.png" width="300" alt="QuickSkip popup in light mode" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/popup-dark.png" width="300" alt="QuickSkip popup in dark mode" />
+</p>
 
-1. The picture-in-picture video
-2. The video in fullscreen
-3. The video you last played, paused, seeked or clicked (if it's still on screen)
-4. The largest playing video on screen
-5. The largest visible video
+<p align="center">
+  <img src="docs/screenshots/settings.png" width="720" alt="QuickSkip settings page" />
+</p>
 
-Videos smaller than 120×68, hidden, or scrolled out of view are ignored. Background loops and thumbnails therefore don't take over your arrow keys, and when no video qualifies, keys reach the page unchanged.
+## Default shortcuts
 
-## Keyboard behaviour
+| Keys | Action |
+|---|---|
+| `←` / `→` | Skip back / forward 5s |
+| `Shift + ←` / `Shift + →` | Skip back / forward 10s |
+| `Shift + ,` / `Shift + .` | Slower / faster |
+| `Space` | Play / pause (off by default) |
+| `Alt + Shift + Q` | Turn QuickSkip on or off |
 
-- Shortcuts are ignored while you type in inputs, textareas, selects, contenteditable areas and ARIA widgets (sliders, menus, tabs, comboboxes…). With Space bound, focused buttons and links also keep it.
-- When a shortcut does act, QuickSkip consumes the key so the site's own handler doesn't run as well. Otherwise YouTube, for example, would apply its own 5s skip on top of yours. Keys that don't match a shortcut are never touched.
-- You can turn shortcuts off temporarily from the popup or settings, or turn QuickSkip off entirely with `Alt + Shift + Q`.
+You can change all of them in **Settings**.
 
-### Page shortcuts vs browser shortcuts
+## Install
 
-| | Page shortcuts | Browser shortcuts (`commands`) |
-|---|---|---|
-| Configured in | QuickSkip Settings | `chrome://extensions/shortcuts`, `edge://extensions/shortcuts`, Firefox Add-ons → ⚙ → Manage Extension Shortcuts |
-| Keys allowed | Anything, including plain arrows | Must include Ctrl/Alt (Cmd on macOS). Browsers allow at most 4 suggested defaults |
-| Works when the page captures keys | No | Yes |
-| Provided | All actions | On/off (`Alt + Shift + Q`), skip forward, skip backward, play/pause (unbound by default) |
+Download the zip for your browser from the [latest release](https://github.com/MrGrootx/quickskip/releases/latest).
 
-## Seeking edge cases
+| Browser | File |
+|---|---|
+| Chrome, Brave, Opera, Vivaldi | `quickskip-*-chrome.zip` |
+| Edge | `quickskip-*-edge.zip` |
+| Firefox | `quickskip-*-firefox.zip` |
 
-- Seeking is clamped to the video's `seekable` ranges and never goes past the end (it stops 0.1s short so the video doesn't end abruptly).
-- Live streams with a DVR window can be seeked, but QuickSkip stays 2s behind the live edge. Live streams without one show "Live stream".
-- Videos without metadata yet show "Video not loaded yet", and non-seekable sources show "Can't seek this video".
-- QuickSkip does not bypass DRM, access restrictions or site security boundaries. Pages that don't expose an HTML5 video are reported as "No controllable video" in the popup.
+**Chrome / Brave / Edge:** unzip, open `chrome://extensions` (or `brave://extensions`, `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the unzipped folder.
 
-## Browser support
-
-| Browser | Build | Notes |
-|---|---|---|
-| Chrome, Brave | `bun run build` → `.output/chrome-mv3` | Manifest V3 |
-| Edge | `bun run build:edge` → `.output/edge-mv3` | Manifest V3 |
-| Firefox | `bun run build:firefox` → `.output/firefox-mv2` | WXT's default Firefox target. Needs Firefox 115+. Set your own add-on ID in `wxt.config.ts` before publishing |
-| Safari | `bun run build:safari`, then `xcrun safari-web-extension-converter .output/safari-mv2` | Requires macOS + Xcode. Fullscreen feedback needs Safari 17+ (popover API) |
-
-Limitations:
-
-- Content scripts can't run on browser pages (`chrome://`, the Chrome Web Store, `about:` pages, Firefox's reader view, and so on). The popup says "Not available here".
-- Cross-origin iframes get their own copy of QuickSkip, so embedded players work, but keys only reach the frame that has focus. Click the embedded player once first.
-- Videos inside closed shadow roots, `<canvas>`-rendered players and plugin-based players can't be controlled.
-- Some sites reset `playbackRate` themselves. QuickSkip re-applies a remembered speed when a video loads or starts playing.
+**Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and pick the zip.
 
 ## Development
 
@@ -69,49 +69,14 @@ Requires [Bun](https://bun.sh).
 
 ```bash
 bun install
-bun dev              # Chrome with hot reload
-bun run dev:firefox
+bun dev            # watch build in .output/chrome-mv3-dev
+bun run build      # production build
+bun run zip        # store zip (also zip:firefox, zip:edge)
+bun test           # unit tests
 ```
 
-Load the development build from `.output/chrome-mv3-dev` (Chrome: `chrome://extensions` → Developer mode → Load unpacked).
+Load `.output/chrome-mv3-dev` once as an unpacked extension. While `bun dev` runs, changes reload automatically; refresh the video page to pick up content-script changes.
 
-```bash
-bun run compile      # type check
-bun test             # unit tests (seek math, settings migration, shortcuts)
-bun run icons        # regenerate public/icon/*.png
-```
+## License
 
-Add shadcn components with `bunx --bun shadcn@latest add <component>`.
-
-### Project structure
-
-```
-src/
-  entrypoints/
-    background.ts          browser commands, OFF badge
-    content.ts             wires detection, shortcuts, feedback and messages (no React)
-    popup/  options/       React UIs
-  features/
-    video-detection/       find videos, pick the active one, track interaction
-    video-control/         seek math (pure), controller, action runner
-    keyboard-shortcuts/    capture listener, typing protection
-    playback-speed/        presets and clamping
-    feedback/              shadow-DOM overlay
-  services/
-    storage/               defaults, migration-safe normalisation, storage.sync item
-    browser/               message types, tab messaging
-  components/ ui/ popup/ settings/ controls/
-  hooks/ types/ utils/
-tests/                     bun test suites
-scripts/generate-icons.ts  dependency-free PNG icon renderer
-```
-
-## Release
-
-```bash
-bun run zip            # Chrome Web Store
-bun run zip:edge       # Edge Add-ons
-bun run zip:firefox    # AMO (also produces the sources zip AMO asks for)
-```
-
-See [PRIVACY.md](PRIVACY.md) for the permission justification and privacy statement used in store listings.
+[MIT](LICENSE)
