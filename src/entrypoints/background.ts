@@ -1,32 +1,32 @@
-import { createTRPCProxyClient } from "@trpc/client";
-import { initTRPC } from "@trpc/server";
-import { createChromeHandler } from "trpc-chrome/adapter";
-import { z } from "zod";
-import type { TRPCError } from "@trpc/server";
+import { browser } from "wxt/browser";
+import { SHORTCUT_ACTIONS, type ShortcutAction } from "@/types/settings";
+import { getSettings, updateSettings, watchSettings } from "@/services/storage/settings";
+import { getActiveTabId, sendToTab } from "@/services/browser/tabs";
 
-const t = initTRPC.create({
-	isServer: false,
-	allowOutsideOfServer: true,
-});
+const TOGGLE_COMMAND = "toggle-enabled";
 
-const appRouter = t.router({
-	updateCount: t.procedure.input(z.object({ count: z.number() })).query(async ({ input }) => {
-		console.log("Message from content script received!");
+function isShortcutAction(value: string): value is ShortcutAction {
+	return (SHORTCUT_ACTIONS as readonly string[]).includes(value);
+}
 
-		return input.count + 1;
-	}),
-});
-
-export type AppRouter = typeof appRouter;
+async function updateBadge(enabled: boolean): Promise<void> {
+	const action = browser.action ?? browser.browserAction;
+	await action.setBadgeText({ text: enabled ? "" : "OFF" });
+	await action.setBadgeBackgroundColor({ color: "#6b7280" });
+}
 
 export default defineBackground(() => {
-	console.log("Hello background!", { id: browser.runtime.id });
+	void getSettings().then((settings) => updateBadge(settings.enabled));
+	watchSettings((settings) => void updateBadge(settings.enabled));
 
-	createChromeHandler({
-		router: appRouter,
-		createContext: () => ({}),
-		onError: (opts: { error: TRPCError }) => {
-			console.error("Error:", opts.error);
-		},
+	browser.commands.onCommand.addListener(async (command) => {
+		if (command === TOGGLE_COMMAND) {
+			const settings = await getSettings();
+			await updateSettings({ enabled: !settings.enabled });
+			return;
+		}
+		if (!isShortcutAction(command)) return;
+		const tabId = await getActiveTabId();
+		if (tabId !== null) await sendToTab(tabId, { type: "qs:command", action: command });
 	});
 });
